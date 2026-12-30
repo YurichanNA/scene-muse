@@ -181,18 +181,36 @@ jQuery(() => {
     place();
   }
 
-  /* คำพูดสำเร็จรูป ไม่ใช้ API */
-  const LINES = ['คิดไม่ออกก็แตะฉันได้นะ', 'ค่อย ๆ พิมพ์ ไม่ต้องรีบ', 'ลองบรรยายสายตาดูสิ', 'ฉากนี้น่าลุ้นแฮะ', 'พักดื่มน้ำหน่อยไหม', 'ให้เขาเป็นฝ่ายง้อบ้างก็ได้นะ'];
-  const chatty = () => localStorage.getItem('sm-chat') !== 'off';
-  setInterval(() => {
-    if (!chatty() || root.hidden || !bubble.hidden || !panel.hidden) return;
-    talk.textContent = `${name()}: ${LINES[Math.floor(Math.random() * LINES.length)]}`;
-    talk.hidden = false;
+  /* ก้อนเมฆลอยตามตัวน้อง */
+  function follow(node) {
+    if (node.hidden) return;
     const r = face.getBoundingClientRect();
-    talk.style.top = Math.max(8, r.top - talk.offsetHeight - 8) + 'px';
-    talk.style.left = Math.max(8, Math.min(r.left - 60, window.innerWidth - talk.offsetWidth - 8)) + 'px';
+    const w = node.offsetWidth, h = node.offsetHeight;
+    const above = r.top > h + 30;
+    const left = Math.max(14, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 14));
+    const top = above ? r.top - h - 24 : Math.min(r.bottom + 24, window.innerHeight - h - 8);
+    node.classList.toggle('below', !above);
+    node.style.setProperty('left', left + 'px', 'important');
+    node.style.setProperty('top', Math.max(8, top) + 'px', 'important');
+    node.style.setProperty('--tail', Math.max(20, Math.min(r.left + r.width / 2 - left, w - 20)) + 'px');
+  }
+  const followAll = () => { follow(bubble); follow(talk); };
+  new MutationObserver(() => follow(bubble)).observe(bubble, { childList: true, attributes: true, attributeFilter: ['hidden'] });
+  face.addEventListener('pointermove', followAll);
+  window.addEventListener('resize', followAll);
+
+  /* คำพูดสำเร็จรูป ไม่ใช้ API */
+  const LINES = ['ตีมันเลย', 'อย่าไปยอม!', 'งอนเลยลูก', 'กรี๊ดดด เขินอะ', 'ไอ้คนปากแข็ง', 'หอมสักทีสิ', 'หนีเลย ให้เขาตาม', 'เอ๊ะ มันแปลก ๆ นะ', 'ถามเลย ใครโทรมา', 'ใจอ่อนอีกแล้วอะ', 'จ้องตากลับไป', 'อุ๊ยตายแล้ว'];
+  const chatty = () => localStorage.getItem('sm-chat') !== 'off';
+  const speak = () => {
+    if (!chatty() || root.hidden || !bubble.hidden || !panel.hidden) return;
+    talk.textContent = LINES[Math.floor(Math.random() * LINES.length)];
+    talk.hidden = false;
+    follow(talk);
     setTimeout(() => { talk.hidden = true; }, 5000);
-  }, 45000);
+  };
+  setTimeout(speak, 4000);
+  setInterval(speak, 30000);
   talk.onclick = () => { talk.hidden = true; };
 
   function settings() {

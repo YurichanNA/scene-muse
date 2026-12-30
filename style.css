@@ -103,3 +103,16 @@
 .sm-set span{display:flex;flex-direction:column}
 .sm-set b{flex-shrink:0;padding:4px 12px;border-radius:99px;background:#55505f}
 .sm-set b.on{background:#3f9d6b}
+
+/* ทรงก้อนเมฆ */
+#sm-say,#sm-buddy .sm-bubble{position:fixed;transform:none;overflow:visible;max-height:none;background:#fff;color:#3d3450;border:0;border-radius:36px;filter:drop-shadow(0 0 2px #7a639f) drop-shadow(0 6px 10px #0007);box-shadow:none;animation:sm-cloud 3s ease-in-out infinite}
+#sm-buddy .sm-bubble{width:min(270px,82vw);padding:20px 18px}
+#sm-say{padding:14px 20px}
+#sm-say::before,#sm-buddy .sm-bubble::before{content:"";position:absolute;top:-14px;left:18%;width:46px;height:34px;border-radius:50%;background:#fff;box-shadow:48px -6px 0 6px #fff,100px 2px 0 0 #fff;z-index:-1}
+#sm-say::after,#sm-buddy .sm-bubble::after{content:"";position:absolute;left:var(--tail,50%);bottom:-12px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff;box-shadow:4px 12px 0 -3px #fff}
+#sm-say.below::after,#sm-buddy .sm-bubble.below::after{bottom:auto;top:-20px}
+#sm-say::before{width:30px;height:24px;top:-10px;box-shadow:30px -3px 0 4px #fff,62px 2px 0 0 #fff}
+#sm-buddy .sm-bubble p,#sm-buddy .sm-x{color:#3d3450}
+#sm-buddy .sm-actions button{background:#f0eafa;color:#3d3450;border:1px solid #cdbde8}
+@keyframes sm-cloud{50%{translate:0 -4px}}
+@media (prefers-reduced-motion:reduce){#sm-say,#sm-buddy .sm-bubble{animation:none}}
