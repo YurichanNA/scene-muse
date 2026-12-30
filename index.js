@@ -93,12 +93,12 @@ jQuery(() => {
   document.body.append(panel, root);
 
   /* หน้าเดียวจบ */
-  let genre = Object.keys(CARDS)[0], at = 0, style = 'บรรยากาศ';
+  let genre = Object.keys(CARDS)[0], at = 0, style = 'บรรยากาศ', custom = '';
   function home() {
     const [title, scene] = CARDS[genre][at];
     const chips = el('div', 'sm-cats');
     Object.keys(CARDS).forEach(g => {
-      const b = btn(g === genre ? 'on' : '', '', () => { genre = g; at = 0; home(); });
+      const b = btn(g === genre ? 'on' : '', '', () => { genre = g; at = 0; custom = ''; home(); });
       b.append(el('span', '', ICONS[g]), el('small', '', SHORT[g] || g));
       chips.append(b);
     });
@@ -110,13 +110,22 @@ jQuery(() => {
     Object.keys(STYLES).forEach(n => tones.append(btn(n === style ? 'on' : '', `${STYLE_ICONS[n]} ${n}`, () => { style = n; home(); })));
     const play = btn('sm-main', '▶ เล่นฉากนี้เลย', () => {
       const old = $1('#send_textarea').value;
-      put(`${old ? old + '\n' : ''}[OOC: เปิดฉากนี้: ${scene} เน้นการบรรยายแบบ${style} (${STYLES[style][0]}) ห้ามพูดหรือตัดสินใจแทน {{user}}]`);
+      put(`${old ? old + '\n' : ''}[OOC: เปิดฉากนี้: ${custom.trim() || scene} เน้นการบรรยายแบบ${style} (${STYLES[style][0]}) ห้ามพูดหรือตัดสินใจแทน {{user}}]`);
       panel.hidden = true;
       $1('#send_but').click();
     });
-        const head = el('div', 'sm-head');
-    head.append(el('strong', '', 'วันนี้เล่นอะไรดี'), btn('sm-x2', '✕', () => { panel.hidden = true; }));
-    panel.replaceChildren(head, chips, hero, el('small', '', 'อยากให้ AI เล่าแบบไหน'), tones, el('em', '', STYLES[style][1]), play);
+        const own = el('input', 'sm-own');
+    own.placeholder = '✏️ พิมพ์แนวเอง เช่น แวมไพร์กับนักล่า';
+    own.value = custom;
+    const sync = () => {
+      hero.hidden = !!custom.trim();
+      play.textContent = custom.trim() ? '▶ เล่นแนวที่พิมพ์' : '▶ เล่นฉากนี้เลย';
+    };
+    own.oninput = () => { custom = own.value; sync(); };
+    sync();
+    const head = el('div', 'sm-head');
+    head.append(el('strong', '', 'วันนี้เล่นอะไรดี'), btn('sm-x2', '🐱 มิวส์', () => { panel.hidden = true; menu(); }), btn('sm-x2', '✕', () => { panel.hidden = true; }));
+    panel.replaceChildren(head, chips, own, hero, el('small', '', 'อยากให้ AI เล่าแบบไหน'), tones, el('em', '', STYLES[style][1]), play);
     panel.hidden = false;
     bubble.hidden = true;
   }

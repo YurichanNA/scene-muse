@@ -55,3 +55,5 @@
 .sm-art{height:64px;font-size:36px;filter:brightness(.8)}
 #sm-panel em{background:#241e31;color:#cbb8ee}
 #sm-panel button.sm-main{background:#8b4fe0;color:#fff}
+#sm-panel input.sm-own{width:100%;box-sizing:border-box;margin:0;padding:10px 14px;font:inherit;color:#ece7f5;background:#241e31;border:1px dashed #b98cff;border-radius:14px}
+#sm-panel .sm-hero[hidden]{display:none}
