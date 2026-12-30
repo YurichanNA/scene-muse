@@ -58,7 +58,48 @@
 #sm-panel input.sm-own{width:100%;box-sizing:border-box;margin:0;padding:10px 14px;font:inherit;color:#ece7f5;background:#241e31;border:1px dashed #b98cff;border-radius:14px}
 #sm-panel .sm-hero[hidden]{display:none}
 /* มิวส์บนมือถือ: ยึดจากด้านบนของจอ */
-#sm-buddy{position:fixed!important;top:58dvh!important;bottom:auto!important;right:8px!important;left:auto!important;display:block!important;z-index:4500!important}
+#sm-buddy{position:fixed!important;top:34dvh!important;bottom:auto!important;right:8px!important;left:auto!important;display:block!important;z-index:4500!important}
 #sm-buddy .sm-face{display:block;visibility:visible;opacity:1;padding:0;margin:0;min-width:58px;box-shadow:0 0 0 3px #fff,0 6px 18px #0009}
 #sm-buddy .sm-bubble{position:fixed;top:14dvh;right:10px}
 #sm-buddy .sm-bubble[hidden]{display:none}
+
+.sm-face{touch-action:none;user-select:none}
+.sm-face img{display:none;-webkit-user-drag:none}
+#sm-buddy .sm-face.custom{width:72px;height:72px;background:none;box-shadow:none}
+.sm-face.custom::before,.sm-face.custom::after,.sm-face.custom i,.sm-face.custom b{display:none}
+.sm-face.custom img{display:block;width:100%;height:100%;object-fit:contain;animation:sm-squish 4s infinite}
+@keyframes sm-squish{95%{transform:scaleY(.93)}}
+@media (prefers-reduced-motion:reduce){.sm-face.custom img{animation:none}}
+
+/* กล่องมิวส์และชอยส์ */
+#sm-buddy .sm-bubble{left:50%;right:auto;top:10dvh;transform:translateX(-50%);width:min(340px,92vw);box-sizing:border-box;max-height:66dvh;background:#17131f;color:#ece7f5;border:1px solid #6b4f9c;border-radius:22px;padding:14px;animation:none}
+#sm-buddy .sm-bubble p,#sm-buddy .sm-x{color:#ece7f5;text-shadow:none}
+#sm-buddy .sm-actions button,#sm-buddy .sm-more{color:#ece7f5;background:#241e31;border:1px solid #3a3149;border-radius:99px;padding:8px 12px;font:inherit}
+#sm-buddy .sm-title{font-weight:bold;text-align:center;margin:2px 24px 12px}
+.sm-choices{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+#sm-buddy .sm-choice{display:grid;grid-template-columns:40px 1fr;column-gap:10px;align-items:center;text-align:left;padding:10px 12px;border:1px solid;border-radius:16px;color:#ece7f5;font:inherit;text-shadow:none}
+.sm-choice span{grid-row:span 2;font-size:26px;text-align:center}
+.sm-choice small{font-size:.9em;line-height:1.5}
+#sm-buddy .sm-k0{background:#3a1e2a;border-color:#e0708a}
+#sm-buddy .sm-k1{background:#2c1f45;border-color:#b98cff}
+#sm-buddy .sm-k2{background:#182f3a;border-color:#6cc5d9}
+#sm-buddy .sm-more{display:block;margin:0 auto}
+
+#sm-buddy[hidden]{display:none!important}
+#sm-dock{position:fixed;left:50%;transform:translateX(-50%);width:min(360px,86vw);z-index:3500;padding-top:22px}
+#sm-dock[hidden],#sm-say[hidden]{display:none}
+#sm-dock button{font:inherit;text-shadow:none;cursor:pointer}
+#sm-dock .sm-tag{position:absolute;top:0;left:18px;z-index:2;background:#5d5d63;color:#fff;border:2px solid #333338;border-radius:12px;padding:4px 16px}
+#sm-dock .sm-shut{position:absolute;top:2px;right:18px;z-index:2;background:#fff;color:#333;border:2px solid #333338;border-radius:50%;width:30px;height:30px;padding:0}
+.sm-box{position:relative;background:#fff;color:#4a4a50;border:4px solid #c9c9cd;border-radius:22px;padding:18px 12px 12px;display:flex;flex-direction:column;gap:6px}
+.sm-box p{margin:0;text-align:center;color:#4a4a50;text-shadow:none}
+.sm-box::before,.sm-box::after{content:"";position:absolute;top:50%;width:30px;height:26px;margin-top:-13px;background:#333338;clip-path:polygon(100% 20%,45% 30%,0 0,12% 60%,0 100%,45% 72%,100% 80%)}
+.sm-box::before{right:100%;transform:scaleX(1)}
+.sm-box::after{left:100%;transform:scaleX(-1)}
+#sm-dock .sm-opt{display:flex;flex-direction:column;text-align:left;background:#fff;color:#4a4a50;border:2px dashed #c9c9cd;border-radius:12px;padding:6px 10px;max-height:14dvh;overflow-y:auto}
+.sm-opt span{font-size:.9em}
+#sm-say{position:fixed;z-index:4400;max-width:200px;background:#fff;color:#333;border:2px solid #333338;border-radius:14px;padding:6px 12px;font-size:.9em;text-shadow:none}
+#sm-panel button.sm-set{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;border-radius:16px}
+.sm-set span{display:flex;flex-direction:column}
+.sm-set b{flex-shrink:0;padding:4px 12px;border-radius:99px;background:#55505f}
+.sm-set b.on{background:#3f9d6b}
