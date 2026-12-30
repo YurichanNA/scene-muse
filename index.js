@@ -54,181 +54,130 @@ const CARDS = {
   ],
 };
 const STYLES = {
-  'บรรยากาศ': 'เล่าสิ่งรอบตัว: แสง เสียง กลิ่น อากาศ แล้วค่อยให้ตัวละครขยับ',
-  'ความในใจ': 'ใส่ความคิดที่ตัวละครไม่พูดออกมา ให้ขัดกับสิ่งที่พูด',
-  'บทสนทนา': 'ประโยคสั้น โต้กันไปมา มีนัยซ่อนอยู่',
-  'ท่าทาง': 'สื่ออารมณ์ผ่านมือ สายตา ระยะห่าง แทนการบอกตรง ๆ',
+  'บรรยากาศ': ['เล่าแสง เสียง สิ่งรอบตัว', '*ฝนเคาะกระจกสำนักงาน ไฟโต๊ะดวงเดียวส่องแฟ้มที่ยังไม่ได้เปิด*'],
+  'ความในใจ': ['เล่าสิ่งที่คิดแต่ไม่พูด', '*ฉันยิ้มให้เขา ทั้งที่ในใจอยากไล่ออกไปเดี๋ยวนี้*'],
+  'บทสนทนา': ['คุยโต้กันเป็นหลัก', '"มาทำไมดึกป่านนี้" "มาหาคนที่ปฏิเสธผมไม่ได้ไง"'],
+  'ท่าทาง': ['บอกอารมณ์ด้วยการกระทำ', '*ฉันเลื่อนแฟ้มกลับไปหาเขาช้า ๆ ไม่ยอมหลบตา*'],
 };
+const ICONS = {'ทนาย × มาเฟีย':'⚖️','วัยเรียน (มหาลัย)':'🎓','รักหวานละมุน':'💗','ออฟฟิศ':'☕','แฟนตาซี':'🔮','จีนโบราณ':'🏮','สืบสวน':'🔍','สยองขวัญ':'👻','วันสิ้นโลก':'📻','จุดหักมุม':'⚡'};
+const SHORT = {'ทนาย × มาเฟีย':'มาเฟีย','วัยเรียน (มหาลัย)':'วัยเรียน','รักหวานละมุน':'รักหวาน','จุดหักมุม':'หักมุม'};
+const STYLE_ICONS = {'บรรยากาศ':'🌧️','ความในใจ':'💭','บทสนทนา':'💬','ท่าทาง':'🤝'};
+const pic = (icon, i) => el('span', `sm-pic sm-c${i % 4}`, icon);
+const RULE = '[หลังจบคำตอบ ให้ต่อท้ายด้วย <muse>คำแนะนำสั้น ๆ ภาษาไทยสำหรับผู้เล่นมือใหม่ 2 บรรทัด: ควรทำอะไรต่อ และตัวอย่างประโยคตอบ 1 ประโยค</muse> ห้ามกล่าวถึงแท็กนี้ในเนื้อเรื่อง]';
 
+const $1 = s => document.querySelector(s);
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
   if (cls) n.className = cls;
   if (text) n.textContent = text;
   return n;
 };
-let style = 'บรรยากาศ';
-let custom = '';
+const btn = (cls, text, fn) => { const b = el('button', cls, text); b.onclick = fn; return b; };
+const isOn = () => localStorage.getItem('sm-auto') !== 'off';
 
 function put(text) {
-  const box = document.querySelector('#send_textarea');
+  const box = $1('#send_textarea');
   box.value = text;
   box.dispatchEvent(new Event('input', { bubbles: true }));
-  box.focus();
-}
-
-function card(title, body) {
-  const b = el('button', 'sm-card');
-  b.append(el('strong', '', title), el('span', '', body));
-  b.onclick = () => {
-    put(`[OOC: ดำเนินฉากต่อไปนี้: ${body} สไตล์การบรรยาย: ${STYLES[style]} ห้ามพูดหรือตัดสินใจแทน {{user}}]`);
-    document.querySelector('#sm-panel').hidden = true;
-    say('ใส่ฉากลงช่องพิมพ์ให้แล้ว! กดปุ่มส่งที่กะพริบอยู่ได้เลย แล้วรอ AI เปิดฉากนะ');
-    const send = document.querySelector('#send_but');
-    send.classList.add('sm-glow');
-    send.addEventListener('click', () => send.classList.remove('sm-glow'), { once: true });
-  };
-  return b;
-}
-
-async function askAI(list, button) {
-  button.disabled = true;
-  button.textContent = 'กำลังคิด…';
-  try {
-    const { generateQuietPrompt } = SillyTavern.getContext();
-    const out = await generateQuietPrompt({ quietPrompt: (custom ? `[แนวที่ต้องการ: ${custom}] ` : '') + '[OOC: หยุดสวมบทชั่วคราว จากเรื่องที่ผ่านมา เสนอเหตุการณ์ต่อไป 3 แบบที่ต่างกัน (ดราม่า / หวาน / หักมุม) ภาษาไทย แบบละ 1-2 ประโยค หนึ่งแบบต่อหนึ่งบรรทัด ไม่ต้องมีคำนำ]' });
-    const lines = String(out).split('\n').map(s => s.replace(/^[\s\d.)*-]+/, '').trim()).filter(Boolean).slice(0, 3);
-    if (!lines.length) throw new Error('empty');
-    list.replaceChildren(...lines.map((s, i) => card(`ไอเดียที่ ${i + 1}`, s)));
-  } catch (e) {
-    console.error('[Scene Muse]', e);
-    list.replaceChildren(el('p', '', 'คิดไม่สำเร็จ ลองเช็กว่าเชื่อมต่อโมเดลและเปิดแชทอยู่ แล้วกดอีกครั้งนะ'));
-  }
-  button.disabled = false;
-  button.textContent = 'ให้ AI คิดจากแชทนี้';
 }
 
 jQuery(() => {
-  const panel = el('div');
-  panel.id = 'sm-panel';
-  panel.hidden = true;
-  const head = el('div', 'sm-head');
-  const close = el('button', 'sm-close', '✕');
-  close.onclick = () => { panel.hidden = true; };
-  head.append(el('h3', '', 'วันนี้เล่นอะไรดี'), close);
-  const tabs = el('div', 'sm-row');
-  const styles = el('div', 'sm-row');
-  const list = el('div', 'sm-list');
-  const chips = (row, names, pick) => names.forEach((name, i) => {
-    const b = el('button', 'sm-chip' + (i ? '' : ' on'), name);
-    b.onclick = () => {
-      row.querySelectorAll('.on').forEach(x => x.classList.remove('on'));
-      b.classList.add('on');
-      pick(name);
-    };
-    row.append(b);
-  });
-  const show = name => list.replaceChildren(...CARDS[name].map(([t, d]) => card(t, d)));
-  chips(tabs, Object.keys(CARDS), show);
-  chips(styles, Object.keys(STYLES), name => { style = name; });
-  const ai = el('button', 'sm-ai', 'ให้ AI คิดจากแชทนี้');
-  ai.onclick = () => askAI(list, ai);
-  const input = el('input', 'sm-input');
-  input.placeholder = 'พิมพ์แนวเอง เช่น แวมไพร์ × นักล่า แล้วกดปุ่ม AI';
-  input.oninput = () => { custom = input.value.trim(); };
-  const steps = el('div', 'sm-steps');
-  ['1 เลือกแนว', '2 แตะการ์ด', '3 กดส่ง'].forEach(t => steps.append(el('span', '', t)));
-  panel.append(head, steps, input, tabs, el('small', '', 'สไตล์บรรยาย'), styles, list, ai);
-  document.body.append(panel);
-  show(Object.keys(CARDS)[0]);
-
-  const menu = el('div', 'list-group-item flex-container flexGap5 interactable', '🎭 คิดฉากให้หน่อย');
-  menu.tabIndex = 0;
-  menu.onclick = () => { panel.hidden = false; };
-  document.querySelector('#extensionsMenu').append(menu);
-});
-
-/* น้องมิวส์: ผู้ช่วยสอนใช้และไกด์ */
-let say = () => {};
-
-jQuery(() => {
+  const ctx = SillyTavern.getContext();
+  const panel = el('div'); panel.id = 'sm-panel'; panel.hidden = true;
   const root = el('div'); root.id = 'sm-buddy';
   const bubble = el('div', 'sm-bubble'); bubble.hidden = true;
-  const face = el('button', 'sm-face'); face.setAttribute('aria-label', 'เปิดน้องมิวส์');
+  const face = btn('sm-face', '', () => { if (bubble.hidden) menu(); else bubble.hidden = true; });
+  face.setAttribute('aria-label', 'น้องมิวส์');
   face.append(el('i'), el('i'), el('b'));
   root.append(bubble, face);
-  document.body.append(root);
-  let auto = localStorage.getItem('sm-auto') !== 'off';
-  let busy = false;
+  document.body.append(panel, root);
 
-  say = (text, actions = []) => {
-    const x = el('button', 'sm-x', '✕');
-    x.onclick = () => { bubble.hidden = true; };
-    const row = el('div', 'sm-actions');
-    [...actions, ['กลับเมนู', menu]].forEach(([label, fn]) => {
-      const b = el('button', '', label); b.onclick = fn; row.append(b);
+  /* หน้าเดียวจบ */
+  let genre = Object.keys(CARDS)[0], at = 0, style = 'บรรยากาศ';
+  function home() {
+    const [title, scene] = CARDS[genre][at];
+    const chips = el('div', 'sm-cats');
+    Object.keys(CARDS).forEach(g => {
+      const b = btn(g === genre ? 'on' : '', '', () => { genre = g; at = 0; home(); });
+      b.append(el('span', '', ICONS[g]), el('small', '', SHORT[g] || g));
+      chips.append(b);
     });
-    bubble.replaceChildren(x, el('p', '', text), row);
+    const hero = el('div', 'sm-hero');
+    const art = el('div', `sm-art sm-c${at % 4}`); art.append(el('span', '', ICONS[genre]));
+    hero.append(art, el('h3', '', title), el('p', '', scene),
+      btn('sm-next', '🎲 ไม่เอา ขอฉากอื่น', () => { at = (at + 1) % CARDS[genre].length; home(); }));
+    const tones = el('div', 'sm-tones');
+    Object.keys(STYLES).forEach(n => tones.append(btn(n === style ? 'on' : '', `${STYLE_ICONS[n]} ${n}`, () => { style = n; home(); })));
+    const play = btn('sm-main', '▶ เล่นฉากนี้เลย', () => {
+      const old = $1('#send_textarea').value;
+      put(`${old ? old + '\n' : ''}[OOC: เปิดฉากนี้: ${scene} เน้นการบรรยายแบบ${style} (${STYLES[style][0]}) ห้ามพูดหรือตัดสินใจแทน {{user}}]`);
+      panel.hidden = true;
+      $1('#send_but').click();
+    });
+        const head = el('div', 'sm-head');
+    head.append(el('strong', '', 'วันนี้เล่นอะไรดี'), btn('sm-x2', '✕', () => { panel.hidden = true; }));
+    panel.replaceChildren(head, chips, hero, el('small', '', 'อยากให้ AI เล่าแบบไหน'), tones, el('em', '', STYLES[style][1]), play);
+    panel.hidden = false;
+    bubble.hidden = true;
+  }
+
+  /* น้องมิวส์ */
+  function say(text, actions = []) {
+    const row = el('div', 'sm-actions');
+    actions.forEach(([label, fn]) => row.append(btn('', label, fn)));
+    bubble.replaceChildren(btn('sm-x', '✕', () => { bubble.hidden = true; }), el('p', '', text), row);
     bubble.hidden = false;
-  };
+  }
 
   function menu() {
-    say('ให้ช่วยอะไรดีคะ', [
-      ['🎲 ไม่รู้จะเล่นอะไร', () => { bubble.hidden = true; document.querySelector('#sm-panel').hidden = false; }],
+    const last = [...SillyTavern.getContext().chat].reverse().find(m => !m.is_user);
+    const tip = last?.extra?.muse;
+    say(isOn() && tip ? tip : 'ให้ช่วยอะไรดีคะ', [
+      ['🎲 เลือกฉาก', home],
       ['✍️ เขียนต่อไม่ออก', starters],
-      ['👀 อ่านแล้วแนะนำหน่อย', guide],
-      ['📖 สอนใช้', () => tour(0)],
-      [auto ? '🔔 ไกด์อัตโนมัติ: เปิด' : '🔕 ไกด์อัตโนมัติ: ปิด', () => {
-        auto = !auto; localStorage.setItem('sm-auto', auto ? 'on' : 'off'); menu();
+      [isOn() ? '🔔 คำแนะนำ: เปิด' : '🔕 คำแนะนำ: ปิด', () => {
+        localStorage.setItem('sm-auto', isOn() ? 'off' : 'on');
+        inject(); menu();
       }],
     ]);
   }
 
-  function tour(i) {
-    const pages = [
-      '1/3 ยังไม่มีเรื่อง? กด 🎲 เลือกแนว แล้วแตะการ์ด 1 ใบ',
-      '2/3 ข้อความจะไปอยู่ในช่องพิมพ์ กดส่ง แล้วรอ AI เปิดฉาก',
-      '3/3 ถึงตาเราตอบ ถ้านึกไม่ออก กด ✍️ หรือ 👀 ได้เลย',
-    ];
-    say(pages[i], i < 2 ? [['ต่อไป', () => tour(i + 1)]] : []);
-  }
-
   function starters() {
-    const add = text => {
-      const now = document.querySelector('#send_textarea').value;
-      put(now ? `${now} ${text}` : text);
-      say('เติมให้แล้ว แก้ตรง … เป็นคำของเรา หรือกดเพิ่มอีกท่อนก็ได้', [['เลือกเพิ่ม', starters]]);
+    const add = t => {
+      const now = $1('#send_textarea').value;
+      put(now ? `${now} ${t}` : t);
+      say('เติมแล้ว แก้ตรง … เป็นคำของเราได้เลย', [['เติมอีก', starters]]);
     };
-    say('เลือกท่อนที่อยากเขียน', [
-      ['ท่าทาง', () => add('*ฉันค่อย ๆ … โดยไม่ละสายตาจากเขา*')],
-      ['ความในใจ', () => add('*ในใจฉัน … แต่จะไม่ให้เขารู้*')],
-      ['คำพูด', () => add('"คุณคิดว่าฉันจะ… ง่าย ๆ เหรอ"')],
+    say('อยากเขียนอะไรคะ', [
+      ['ท่าทาง', () => add('*ฉันค่อย ๆ … โดยไม่ละสายตา*')],
+      ['ความในใจ', () => add('*ในใจฉัน … แต่ไม่ให้เขารู้*')],
+      ['คำพูด', () => add('"คิดว่าฉันจะ… ง่าย ๆ เหรอ"')],
     ]);
   }
 
-  async function guide() {
-    if (busy) return;
-    const ctx = SillyTavern.getContext();
-    const chatId = ctx.getCurrentChatId();
-    if (!chatId) return say('เปิดแชทกับตัวละครก่อนนะคะ แล้วเดี๋ยวช่วยดูให้');
-    busy = true; root.classList.add('thinking');
-    say('กำลังอ่านอยู่นะ…');
-    const draft = document.querySelector('#send_textarea').value.trim();
-    try {
-      const out = await ctx.generateQuietPrompt({ quietPrompt: `[OOC: หยุดสวมบท คุณคือโค้ชโรลเพลย์สำหรับมือใหม่ อ่านเรื่องล่าสุด${draft ? ` และร่างของผู้เล่น: "${draft}"` : ' และคำบรรยายล่าสุดของผู้เล่น'} ตอบภาษาไทยสั้น ๆ 3 บรรทัด: จุดที่ดี / สิ่งที่ควรทำต่อ / ตัวอย่างประโยคของผู้เล่น 1 ประโยค]` });
-      if (ctx.getCurrentChatId() === SillyTavern.getContext().getCurrentChatId() && chatId === SillyTavern.getContext().getCurrentChatId()) say(String(out).trim() || 'ยังคิดไม่ออก ลองอีกครั้งนะ');
-      else bubble.hidden = true;
-    } catch (e) {
-      console.error('[Scene Muse]', e);
-      say('อ่านไม่สำเร็จ ลองเช็กว่าเชื่อมต่อโมเดลอยู่ไหม', [['ลองใหม่', guide]]);
-    }
-    busy = false; root.classList.remove('thinking');
+  /* คำแนะนำมาพร้อมคำตอบเดียวกัน ไม่เรียก API เพิ่ม */
+  function inject() { ctx.setExtensionPrompt('scene-muse', isOn() ? RULE : '', 1, 0); }
+
+  function harvest(id) {
+    const c = SillyTavern.getContext();
+    const m = c.chat[id];
+    const found = m && !m.is_user && m.mes.match(/<muse>([\s\S]*?)(<\/muse>|$)/i);
+    if (!found) return;
+    m.extra = m.extra || {};
+    m.extra.muse = found[1].trim();
+    m.mes = m.mes.replace(found[0], '').trim();
+    if (m.swipes) m.swipes[m.swipe_id] = m.mes;
+    c.updateMessageBlock(Number(id), m);
+    c.saveChat();
+    if (isOn()) say(m.extra.muse);
   }
 
-  face.onclick = () => { if (bubble.hidden) menu(); else bubble.hidden = true; };
-  const { eventSource, event_types } = SillyTavern.getContext();
-  eventSource.on(event_types.MESSAGE_RECEIVED, () => { if (auto) setTimeout(guide, 1500); });
-  if (!localStorage.getItem('sm-seen')) {
-    localStorage.setItem('sm-seen', '1');
-    say('สวัสดีค่ะ ฉันชื่อน้องมิวส์ แตะหน้าฉันเมื่อไหร่ก็ได้นะ', [['สอนใช้ 3 ขั้น', () => tour(0)]]);
-  }
+  inject();
+  ctx.eventSource.on(ctx.event_types.CHARACTER_MESSAGE_RENDERED, harvest);
+  ctx.eventSource.on(ctx.event_types.CHAT_CHANGED, () => { bubble.hidden = true; });
+
+  const item = el('div', 'list-group-item flex-container flexGap5 interactable', '🎭 คิดฉากให้หน่อย');
+  item.tabIndex = 0;
+  item.onclick = home;
+  $1('#extensionsMenu').append(item);
 });
