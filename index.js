@@ -82,6 +82,10 @@ function card(title, body) {
   b.onclick = () => {
     put(`[OOC: ดำเนินฉากต่อไปนี้: ${body} สไตล์การบรรยาย: ${STYLES[style]} ห้ามพูดหรือตัดสินใจแทน {{user}}]`);
     document.querySelector('#sm-panel').hidden = true;
+    say('ใส่ฉากลงช่องพิมพ์ให้แล้ว! กดปุ่มส่งที่กะพริบอยู่ได้เลย แล้วรอ AI เปิดฉากนะ');
+    const send = document.querySelector('#send_but');
+    send.classList.add('sm-glow');
+    send.addEventListener('click', () => send.classList.remove('sm-glow'), { once: true });
   };
   return b;
 }
@@ -131,7 +135,9 @@ jQuery(() => {
   const input = el('input', 'sm-input');
   input.placeholder = 'พิมพ์แนวเอง เช่น แวมไพร์ × นักล่า แล้วกดปุ่ม AI';
   input.oninput = () => { custom = input.value.trim(); };
-  panel.append(head, input, tabs, el('small', '', 'สไตล์บรรยาย'), styles, list, ai);
+  const steps = el('div', 'sm-steps');
+  ['1 เลือกแนว', '2 แตะการ์ด', '3 กดส่ง'].forEach(t => steps.append(el('span', '', t)));
+  panel.append(head, steps, input, tabs, el('small', '', 'สไตล์บรรยาย'), styles, list, ai);
   document.body.append(panel);
   show(Object.keys(CARDS)[0]);
 
@@ -139,4 +145,90 @@ jQuery(() => {
   menu.tabIndex = 0;
   menu.onclick = () => { panel.hidden = false; };
   document.querySelector('#extensionsMenu').append(menu);
+});
+
+/* น้องมิวส์: ผู้ช่วยสอนใช้และไกด์ */
+let say = () => {};
+
+jQuery(() => {
+  const root = el('div'); root.id = 'sm-buddy';
+  const bubble = el('div', 'sm-bubble'); bubble.hidden = true;
+  const face = el('button', 'sm-face'); face.setAttribute('aria-label', 'เปิดน้องมิวส์');
+  face.append(el('i'), el('i'), el('b'));
+  root.append(bubble, face);
+  document.body.append(root);
+  let auto = localStorage.getItem('sm-auto') !== 'off';
+  let busy = false;
+
+  say = (text, actions = []) => {
+    const x = el('button', 'sm-x', '✕');
+    x.onclick = () => { bubble.hidden = true; };
+    const row = el('div', 'sm-actions');
+    [...actions, ['กลับเมนู', menu]].forEach(([label, fn]) => {
+      const b = el('button', '', label); b.onclick = fn; row.append(b);
+    });
+    bubble.replaceChildren(x, el('p', '', text), row);
+    bubble.hidden = false;
+  };
+
+  function menu() {
+    say('ให้ช่วยอะไรดีคะ', [
+      ['🎲 ไม่รู้จะเล่นอะไร', () => { bubble.hidden = true; document.querySelector('#sm-panel').hidden = false; }],
+      ['✍️ เขียนต่อไม่ออก', starters],
+      ['👀 อ่านแล้วแนะนำหน่อย', guide],
+      ['📖 สอนใช้', () => tour(0)],
+      [auto ? '🔔 ไกด์อัตโนมัติ: เปิด' : '🔕 ไกด์อัตโนมัติ: ปิด', () => {
+        auto = !auto; localStorage.setItem('sm-auto', auto ? 'on' : 'off'); menu();
+      }],
+    ]);
+  }
+
+  function tour(i) {
+    const pages = [
+      '1/3 ยังไม่มีเรื่อง? กด 🎲 เลือกแนว แล้วแตะการ์ด 1 ใบ',
+      '2/3 ข้อความจะไปอยู่ในช่องพิมพ์ กดส่ง แล้วรอ AI เปิดฉาก',
+      '3/3 ถึงตาเราตอบ ถ้านึกไม่ออก กด ✍️ หรือ 👀 ได้เลย',
+    ];
+    say(pages[i], i < 2 ? [['ต่อไป', () => tour(i + 1)]] : []);
+  }
+
+  function starters() {
+    const add = text => {
+      const now = document.querySelector('#send_textarea').value;
+      put(now ? `${now} ${text}` : text);
+      say('เติมให้แล้ว แก้ตรง … เป็นคำของเรา หรือกดเพิ่มอีกท่อนก็ได้', [['เลือกเพิ่ม', starters]]);
+    };
+    say('เลือกท่อนที่อยากเขียน', [
+      ['ท่าทาง', () => add('*ฉันค่อย ๆ … โดยไม่ละสายตาจากเขา*')],
+      ['ความในใจ', () => add('*ในใจฉัน … แต่จะไม่ให้เขารู้*')],
+      ['คำพูด', () => add('"คุณคิดว่าฉันจะ… ง่าย ๆ เหรอ"')],
+    ]);
+  }
+
+  async function guide() {
+    if (busy) return;
+    const ctx = SillyTavern.getContext();
+    const chatId = ctx.getCurrentChatId();
+    if (!chatId) return say('เปิดแชทกับตัวละครก่อนนะคะ แล้วเดี๋ยวช่วยดูให้');
+    busy = true; root.classList.add('thinking');
+    say('กำลังอ่านอยู่นะ…');
+    const draft = document.querySelector('#send_textarea').value.trim();
+    try {
+      const out = await ctx.generateQuietPrompt({ quietPrompt: `[OOC: หยุดสวมบท คุณคือโค้ชโรลเพลย์สำหรับมือใหม่ อ่านเรื่องล่าสุด${draft ? ` และร่างของผู้เล่น: "${draft}"` : ' และคำบรรยายล่าสุดของผู้เล่น'} ตอบภาษาไทยสั้น ๆ 3 บรรทัด: จุดที่ดี / สิ่งที่ควรทำต่อ / ตัวอย่างประโยคของผู้เล่น 1 ประโยค]` });
+      if (ctx.getCurrentChatId() === SillyTavern.getContext().getCurrentChatId() && chatId === SillyTavern.getContext().getCurrentChatId()) say(String(out).trim() || 'ยังคิดไม่ออก ลองอีกครั้งนะ');
+      else bubble.hidden = true;
+    } catch (e) {
+      console.error('[Scene Muse]', e);
+      say('อ่านไม่สำเร็จ ลองเช็กว่าเชื่อมต่อโมเดลอยู่ไหม', [['ลองใหม่', guide]]);
+    }
+    busy = false; root.classList.remove('thinking');
+  }
+
+  face.onclick = () => { if (bubble.hidden) menu(); else bubble.hidden = true; };
+  const { eventSource, event_types } = SillyTavern.getContext();
+  eventSource.on(event_types.MESSAGE_RECEIVED, () => { if (auto) setTimeout(guide, 1500); });
+  if (!localStorage.getItem('sm-seen')) {
+    localStorage.setItem('sm-seen', '1');
+    say('สวัสดีค่ะ ฉันชื่อน้องมิวส์ แตะหน้าฉันเมื่อไหร่ก็ได้นะ', [['สอนใช้ 3 ขั้น', () => tour(0)]]);
+  }
 });

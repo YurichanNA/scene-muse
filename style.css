@@ -16,3 +16,28 @@
 #sm-panel .sm-input{width:100%;box-sizing:border-box;padding:8px 12px;font:inherit;color:#f8e9ee;background:#38202d;border:1px solid #74485c;border-radius:8px;flex-shrink:0}
 #sm-panel{overflow-y:auto}
 #sm-panel .sm-list{flex-shrink:0;max-height:32dvh}
+
+#sm-panel .sm-steps{display:flex;gap:6px;flex-shrink:0}
+#sm-panel .sm-steps span{flex:1;text-align:center;padding:6px;border-radius:8px;background:#38202d;color:#f0cc85;font-size:.85em}
+#sm-buddy{position:fixed;right:12px;bottom:90px;z-index:3999;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.sm-face{position:relative;width:58px;height:54px;border:0;border-radius:50% 50% 45% 45%;background:#f2b8c6;cursor:pointer;animation:sm-float 2.8s ease-in-out infinite}
+.sm-face::before,.sm-face::after{content:"";position:absolute;top:-6px;width:18px;height:20px;background:#f2b8c6;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.sm-face::before{left:5px;transform:rotate(-20deg)}
+.sm-face::after{right:5px;transform:rotate(20deg)}
+.sm-face i{position:absolute;top:21px;width:7px;height:9px;border-radius:50%;background:#35101f;animation:sm-blink 4s infinite}
+.sm-face i:nth-child(1){left:16px}
+.sm-face i:nth-child(2){right:16px}
+.sm-face b{position:absolute;left:24px;top:33px;width:10px;height:5px;border-bottom:2px solid #35101f;border-radius:0 0 10px 10px}
+#sm-buddy.thinking .sm-face{animation-duration:.7s}
+.sm-bubble{position:relative;width:min(280px,82vw);max-height:50dvh;overflow-y:auto;padding:14px;background:#fff6f8;color:#35101f;border:2px solid #f2b8c6;border-radius:18px 18px 4px 18px;box-shadow:0 8px 24px #0006;animation:sm-pop .25s ease-out}
+.sm-bubble[hidden]{display:none}
+.sm-bubble p{margin:0 24px 10px 0;white-space:pre-wrap}
+.sm-bubble .sm-x{position:absolute;top:8px;right:8px;background:none;border:0;color:#35101f;cursor:pointer}
+.sm-actions{display:flex;flex-wrap:wrap;gap:6px}
+.sm-actions button{padding:6px 12px;border:1px solid #8e2442;border-radius:99px;background:none;color:#8e2442;font:inherit;cursor:pointer}
+.sm-glow{animation:sm-glow 1s ease-in-out infinite}
+@keyframes sm-float{50%{transform:translateY(-6px)}}
+@keyframes sm-blink{95%{transform:scaleY(.1)}}
+@keyframes sm-pop{from{transform:scale(.85);opacity:0}}
+@keyframes sm-glow{50%{filter:drop-shadow(0 0 8px #f2b8c6);transform:scale(1.25)}}
+@media (prefers-reduced-motion:reduce){.sm-face,.sm-face i,.sm-bubble,.sm-glow{animation:none}.sm-glow{outline:2px solid #f2b8c6}}
